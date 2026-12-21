@@ -52,6 +52,18 @@ class ProductController extends Controller
         return $item->fresh()->load(['category','images','variations','video']);
     }
 
+    /** V40: hide or show one product. Media and variations are kept; plan-locked products stay hidden. */
+    public function visibility(Request $request, int $store, int $product)
+    {
+        $data = $request->validate(['is_active' => ['required', 'boolean']]);
+        $owned = $this->access->find($request->user(), $store);
+        $item = $owned->products()->findOrFail($product);
+        abort_if($data['is_active'] && $item->plan_locked, 403, 'This product is stored safely but is over your plan limit. Renew Starter or choose it as one of your Free storefront products to show it.');
+        $item->update(['is_active' => (bool) $data['is_active']]);
+
+        return ['id' => $item->id, 'is_active' => $item->is_active, 'plan_locked' => $item->plan_locked];
+    }
+
     public function destroy(Request $request, int $store, int $product)
     {
         $owned=$this->access->find($request->user(), $store); $item=$owned->products()->findOrFail($product); $paths=$item->images()->pluck('path')->all(); $video=$item->video;

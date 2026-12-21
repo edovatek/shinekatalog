@@ -3,6 +3,50 @@
 The version in use is in the `VERSION` file. Each release below says what changed
 and how to roll back to the one before it.
 
+## 1.2.0 (2026-12-22) — Route repair: team, creative services, visibility
+
+Rollback point: commit `c638a89` (v1.1.0). DB backup taken before migrating:
+`storage/app/db-backups/shinekatalog_ai-before-v1.2.0-20261222-013438.sql`.
+
+### Fixed — 34 routes pointed at controller methods that did not exist (HTTP 500)
+
+- **Team invitations (V35/V36)**: invite, resend, revoke, public invitation
+  page, accept, decline, edit member role and permissions. Seven-day
+  single-use links (only a hash of the token is stored), email must match,
+  role presets (Manager, Catalog editor, Marketing, Support, Custom), a
+  teammate can only grant permissions they hold, plan limit counts pending
+  invitations, changes are audited.
+- **Product visibility (V40)**: `PATCH products/{id}/visibility`. Media and
+  variations are kept; plan-locked products cannot be shown.
+- **Setup help**: free setup question from a tour step; support closes it
+  without a charge.
+- **Creative services (V33)**: service catalog and instant estimate, private
+  messages and files (photos 6 MB, videos 20 MB, 24 files / 80 MB per
+  request), source photo checks, instant quote for standard photo work,
+  payment reference and QR, revisions with an included-revision limit,
+  admin inbox with filters, search, unread counts and summary, admin rates
+  and GCash/Maya QR settings.
+- Team, creative and member endpoints now honor team permissions instead of
+  being owner-only.
+
+### Added
+
+- Migration `2026_12_22_000100_restore_team_invitations_and_creative_workflow`
+  (new tables `store_invitations`, `creative_service_messages`,
+  `creative_service_files`, `creative_service_rates`,
+  `creative_payment_methods`; new columns on `creative_service_requests`).
+  Seeds default rates and inactive GCash/Maya methods.
+- `PHOTOROOM_API_KEY` config key (readiness check only; automation not built).
+- 15 feature tests. Suite: 86 passed (465 assertions).
+
+### Rollback to 1.1.0
+
+1. `php artisan migrate:rollback --step=1` (drops the new tables and columns,
+   including any invitations, messages, files and rates created since).
+2. `git checkout c638a89 -- .` or check out that commit.
+3. `php artisan optimize:clear`
+4. Or restore the full database from the backup file above.
+
 ## 1.1.0 (2026-12-22) — Laravel 13 upgrade
 
 Branch: `upgrade-laravel-13`. Rollback point: git tag `v1.0.0`.
