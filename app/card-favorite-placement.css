@@ -1,0 +1,10 @@
+.favorite-card-wrap .catalog-card-media{position:relative}
+.catalog-card-open{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;padding:0;display:block;text-align:left;cursor:pointer}
+.catalog-card-open img{width:100%;height:100%;object-fit:cover}
+.catalog-card-details{width:100%;border:0;background:transparent;padding:0;color:inherit;text-align:left;cursor:pointer}
+.catalog-card-details>b{display:block;margin-top:9px}
+.favorite-card-wrap .favorite-card-button{top:auto;bottom:12px;right:12px;min-width:44px;min-height:44px;justify-content:center;cursor:pointer}
+.favorite-card-wrap .favorite-card-button span{position:static;background:transparent;padding:0;border-radius:0;color:inherit;font:inherit}
+.shop.template-food .catalog-card-details p,.shop.template-food .catalog-card-details small,.shop.template-food .catalog-card-details>b{padding-inline:6px}
+.shop .catalog-card-open:focus-visible,.shop .catalog-card-details:focus-visible{outline:3px solid color-mix(in srgb,var(--store-accent) 55%,transparent);outline-offset:3px}
+@media(max-width:640px){.favorite-card-wrap .favorite-card-button{right:8px;bottom:8px;padding:8px}}

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 352 64" role="img" aria-labelledby="title">
+  <title id="title">ShineKatalog</title>
+  <rect x="3" y="3" width="58" height="58" rx="16" fill="#592aa8"/>
+  <rect x="14" y="16" width="9" height="9" rx="2.6" fill="#fff"/>
+  <rect x="14" y="28" width="9" height="9" rx="2.6" fill="#fff"/>
+  <rect x="14" y="40" width="9" height="9" rx="2.6" fill="#fff"/>
+  <path d="M32 17v30M48 18 32 33l17 14" fill="none" stroke="#fff" stroke-width="5.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="76" y="44" fill="#17131f" font-family="Arial,Helvetica,sans-serif" font-size="32" font-weight="800" letter-spacing="-.8">ShineKatalog</text>
+</svg>

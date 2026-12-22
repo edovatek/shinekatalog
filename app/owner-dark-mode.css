@@ -1,0 +1,136 @@
+/* Owner dashboard dark mode: readable text and theme-coloured panels on every page.
+   Everything is scoped to .owner-v40[data-studio-theme=dark], so the light theme is unchanged. */
+.owner-v40[data-studio-theme=dark]{
+  --text:var(--ink);--line:var(--border);--panel-soft:#232a3f;--warn-bg:#3a2f17;--warn-ink:#f6dca4;
+  --primary-solid:#6a4fe3;
+}
+.owner-v40{--text:var(--ink);--line:var(--border)}
+
+/* Shared: subtitles under a page title read as normal text, not as a spaced-out label (both themes) */
+.owner-v31-content header :is(h1,h2)~p{font-size:14px!important;font-weight:400!important;letter-spacing:0!important;text-transform:none!important;color:var(--muted)!important;margin-top:6px}
+
+/* Small purple labels above headings */
+.owner-v40[data-studio-theme=dark] :is(.plan-usage>div>span,.owner-review-page header p:first-child,.billing-eyebrow,.policy-section-label,.owner-v31-content header>div>p:first-child,.owner-v31-content header>p:first-child,.locked-feature-badge){color:var(--accent)!important}
+.owner-v40[data-studio-theme=dark] .plan-usage>div>span svg{color:var(--accent)!important}
+
+/* Primary buttons: solid purple with white text (the light theme accent is too pale under white text) */
+.owner-v40[data-studio-theme=dark] :is(.add-product-action,.locked-feature-primary,.billing-primary,.creative-new-form button[type=submit]){background:var(--primary-solid)!important;border-color:var(--primary-solid)!important;color:#fff!important}
+
+/* Plan & billing */
+.owner-v40[data-studio-theme=dark] .billing-workspace{color:var(--ink)}
+.owner-v40[data-studio-theme=dark] .billing-workspace :is(h1,h2,h3,b,strong,span:not(.billing-status)){color:var(--ink)}
+.owner-v40[data-studio-theme=dark] .billing-workspace :is(p,small){color:var(--muted)}
+.owner-v40[data-studio-theme=dark] .billing-maintenance{background:var(--warn-bg)!important;color:var(--warn-ink)!important;border-color:#6b5525!important}
+
+/* Catalog help */
+.owner-v40[data-studio-theme=dark] :is(.creative-new-form,.creative-request-card,.creative-request-overview,.creative-thread,.creative-empty){background:var(--surface)!important;border-color:var(--border)!important;color:var(--ink)}
+.owner-v40[data-studio-theme=dark] :is(.creative-help-note,.creative-support-disclosure,.creative-request-brief){background:var(--panel-soft)!important;border-color:var(--border)!important;color:var(--ink)!important}
+.owner-v40[data-studio-theme=dark] :is(.creative-help-note,.creative-support-disclosure) :is(p,span,small){color:var(--muted)!important}
+.owner-v40[data-studio-theme=dark] :is(.creative-dialog-heading,.creative-thread-heading) :is(h1,h2,h3){color:var(--ink)!important}
+.owner-v40[data-studio-theme=dark] :is(.creative-new-form,.creative-request-card,.creative-thread) :is(h2,h3,h4,b,strong,label,legend){color:var(--ink)}
+.owner-v40[data-studio-theme=dark] :is(.creative-new-form,.creative-request-card,.creative-thread,.creative-options) :is(p,small){color:var(--muted)!important}
+.owner-v40[data-studio-theme=dark] .creative-options label{background:var(--panel-soft)!important;border-color:var(--border)!important}
+.owner-v40 .creative-step-heading b{color:#fff!important}
+.owner-v40[data-studio-theme=dark] .creative-tabs button{color:var(--muted)!important}
+.owner-v40[data-studio-theme=dark] .creative-tabs button.selected{color:var(--accent)!important;border-color:var(--accent)!important}
+.owner-v40[data-studio-theme=dark] .creative-terms-link{color:var(--accent)!important}
+
+/* Privacy & terms */
+.owner-v40[data-studio-theme=dark] .policy-workspace{background:var(--surface)!important;border-color:var(--border)!important;color:var(--ink)}
+.owner-v40[data-studio-theme=dark] .policy-workspace :is(h1,h2,h3,h4,b,strong,summary,label){color:var(--ink)}
+.owner-v40[data-studio-theme=dark] .policy-workspace :is(p,small,.policy-hint,.policy-editor-status){color:var(--muted)}
+.owner-v40[data-studio-theme=dark] :is(.policy-access,.policy-protected,.policy-document,.policy-history,.policy-contact,.policy-table-wrap){background:var(--panel-soft)!important;border-color:var(--border)!important;color:var(--ink)!important}
+.owner-v40[data-studio-theme=dark] .policy-workspace .policy-copy :is(p,li,span){color:var(--ink)}
+.owner-v40[data-studio-theme=dark] .policy-tabs button{background:transparent!important;color:var(--muted)!important;border-color:var(--border)!important}
+.owner-v40[data-studio-theme=dark] .policy-tabs button.selected{background:var(--tint)!important;color:var(--ink)!important;border-color:var(--accent)!important}
+.owner-v40[data-studio-theme=dark] .policy-workspace :is(input,select,textarea){background:var(--bg)!important;color:var(--ink)!important;border-color:var(--border)!important}
+
+/* Ratings & reviews */
+.owner-v40[data-studio-theme=dark] .owner-review-empty{background:var(--panel-soft)!important;border-color:var(--border)!important}
+.owner-v40[data-studio-theme=dark] .owner-review-empty :is(p,span){color:var(--muted)!important}
+.owner-v40[data-studio-theme=dark] .owner-review-empty :is(b,strong,h3){color:var(--ink)!important}
+
+/* Appearance: hero slide cards */
+.owner-v40[data-studio-theme=dark] .hero-manager-grid article{background:var(--panel-soft)!important;border-color:var(--border)!important}
+.owner-v40[data-studio-theme=dark] .hero-manager-grid article :is(b,strong){color:var(--ink)!important}
+.owner-v40[data-studio-theme=dark] .hero-manager-grid article :is(p,small,span){color:var(--muted)}
+
+/* Overview text links and the policy status badge */
+.owner-v40[data-studio-theme=dark] .owner-overview-lower section>button{color:var(--accent)!important}
+.owner-v40[data-studio-theme=dark] .policy-badge{background:var(--tint)!important;color:var(--ink)!important;border-color:var(--border)!important}
+.owner-v40[data-studio-theme=dark] .policy-actions button:not(.primary){background:var(--surface)!important;color:var(--ink)!important;border:1px solid var(--border)!important}
+.owner-v40[data-studio-theme=dark] .policy-actions button:not(.primary):hover:not(:disabled){border-color:var(--accent)!important;color:var(--accent)!important}
+.owner-v40[data-studio-theme=dark] .policy-actions button:disabled{opacity:.55}
+/* Both themes: the policy "Publish update" button uses the dashboard purple like every other main button */
+.owner-v40 .policy-actions button.primary{background:var(--accent)!important;border-color:var(--accent)!important;color:#fff!important}
+.owner-v40[data-studio-theme=dark] .policy-actions button.primary{background:var(--primary-solid)!important;border-color:var(--primary-solid)!important}
+
+/* Both themes: consent checkboxes sit beside their sentence (a general label rule stacked them) */
+.owner-v31-content .creative-new-form label.creative-check,.owner-v31-content .creative-rate-card label.creative-check{display:flex!important;flex-direction:row;align-items:flex-start;gap:10px}
+.owner-v31-content label.creative-check input[type=checkbox]{margin-top:2px;width:18px;height:18px}
+.owner-v40[data-studio-theme=dark] .creative-estimate{background:var(--panel-soft)!important;border-color:var(--border)!important;color:var(--ink)!important}
+.owner-v40[data-studio-theme=dark] .creative-estimate :is(b,strong){color:var(--ink)!important}
+.owner-v40[data-studio-theme=dark] .creative-estimate :is(span,small,p,li){color:var(--muted)!important}
+
+/* Both themes: Settings quick links line up (the icon sat above "Privacy & Terms" and made the row 64px tall) */
+.owner-v31-content .owner-settings-actions{display:flex;flex-wrap:wrap;gap:8px}
+.owner-v31-content .owner-settings-actions button{display:inline-flex!important;align-items:center;gap:8px;height:40px;padding:0 14px!important;border-radius:10px;font-size:13px;font-weight:600}
+.owner-v31-content .owner-settings-actions button svg{display:inline-block!important;width:16px;height:16px;flex:none}
+.owner-v40[data-studio-theme=dark] .owner-settings-actions button{background:var(--surface)!important;color:var(--ink)!important;border:1px solid var(--border)!important}
+.owner-v40[data-studio-theme=dark] .owner-settings-row button{background:var(--surface)!important;color:var(--accent)!important;border:1px solid var(--accent)!important}
+
+/* Slide-out panels (the panel layer carries .owner-v40 and the theme attribute too) */
+.owner-v40[data-studio-theme=dark] :is(.assistant-manager .assistant-metrics article,.assistant-toggle,.reply-template-editor,.domain-capacity,.team-capacity-card,.appearance-section-switches label,.appearance-preview-tools>div,.product-editor-preview-image){background:var(--panel-soft)!important;border-color:var(--border)!important;color:var(--ink)!important}
+.owner-v40[data-studio-theme=dark] :is(.assistant-manager .assistant-metrics article span,.assistant-toggle small,.reply-template-editor small,.domain-capacity small,.team-capacity-card small,.appearance-section-switches small,.product-editor-preview-image span){color:var(--muted)!important}
+.owner-v40[data-studio-theme=dark] :is(.assistant-manager,.studio-drawer) .feature-list button{background:var(--surface)!important;border-color:var(--border)!important;color:var(--ink)!important}
+.owner-v40[data-studio-theme=dark] .assistant-page button.primary{background:var(--primary-solid)!important;border-color:var(--primary-solid)!important;color:#fff!important}
+.owner-v40[data-studio-theme=dark] .usage-track{background:var(--border)!important}
+/* The slide preview shows the light storefront, so its text stays dark */
+.owner-v40[data-studio-theme=dark] .hero-drawer-preview>div>p{color:#5b5468!important}
+
+/* Both themes: Store Assistant text sizes and button placement */
+.owner-v40 .assistant-manager .assistant-metrics span,.owner-v40 .assistant-toggle small,.owner-v40 .conversation-history article :is(small,em){font-size:12px}
+.owner-v40 .assistant-page .assistant-metrics>button.primary{grid-column:1/-1;justify-self:start;width:auto}
+
+/* Product editor: Photos & video, Details, Variations and Channels tabs */
+.owner-v40[data-studio-theme=dark] :is(.multi-images .add-image,.product-video-empty,.affiliate-consent){background:var(--panel-soft)!important;border-color:var(--border)!important;color:var(--ink)!important}
+.owner-v40[data-studio-theme=dark] :is(.multi-images .add-image,.product-video-empty) small{color:var(--muted)!important}
+.owner-v40[data-studio-theme=dark] :is(.product-video-heading>span,.product-video-empty>span){background:var(--tint)!important;color:var(--ink)!important}
+.owner-v40[data-studio-theme=dark] :is(.spec-suggestions button,.variation-editor>header button,.studio-variation-row>button){background:var(--surface)!important;border:1px solid var(--border)!important;color:var(--ink)!important}
+.owner-v40[data-studio-theme=dark] .sales-channel-controls legend{color:var(--ink)!important}
+.owner-v40[data-studio-theme=dark] .affiliate-consent button{background:transparent!important;color:var(--accent)!important}
+/* Light theme: slightly darker placeholder text on the cover photo box */
+.owner-v40:not([data-studio-theme=dark]) .product-editor-preview-image span{color:#5b5468}
+
+/* Insights */
+.owner-v40[data-studio-theme=dark] .metric-grid article{background:var(--panel-soft)!important;border-color:var(--border)!important;color:var(--ink)!important}
+.owner-v40[data-studio-theme=dark] .metric-grid article b{color:var(--ink)!important}
+.owner-v40[data-studio-theme=dark] .metric-grid article span{color:var(--muted)!important}
+.owner-v40[data-studio-theme=dark] .analytics-toolbar button{background:var(--primary-solid)!important;color:#fff!important}
+/* Both themes: Insights text sizes */
+.owner-v40 .insights-page .metric-grid article span{font-size:13px}
+.owner-v40 .insights-page .analytics-toolbar{font-size:14px}
+.owner-v40 .insights-page .analytics-toolbar button{font-size:14px;font-weight:600}
+
+/* Ratings & reviews filters and paging, Overview progress track */
+.owner-v40[data-studio-theme=dark] :is(.owner-review-filters,.owner-review-pages) button{background:var(--surface)!important;color:var(--ink)!important;border:1px solid var(--border)!important}
+.owner-v40[data-studio-theme=dark] :is(.owner-review-filters,.owner-review-pages) button:is(.active,.selected,[aria-pressed=true]){background:var(--tint)!important;color:var(--accent)!important;border-color:var(--accent)!important}
+.owner-v40[data-studio-theme=dark] .owner-review-pages span{color:var(--muted)!important}
+.owner-v40[data-studio-theme=dark] .owner-catalog-progress{background:var(--border)!important}
+.owner-v40[data-studio-theme=dark] .owner-review-list .owner-review{background:var(--panel-soft)!important;border-color:var(--border)!important;color:var(--ink)!important}
+.owner-v40[data-studio-theme=dark] .owner-review-list .owner-review :is(p,label,b){color:var(--ink)!important}
+.owner-v40[data-studio-theme=dark] .owner-review-list .owner-review small{color:var(--muted)!important}
+.owner-v40[data-studio-theme=dark] .owner-review-list .owner-review i{background:var(--tint)!important;color:var(--accent)!important}
+.owner-v40[data-studio-theme=dark] .owner-review-list .owner-review textarea{background:var(--surface)!important;color:var(--ink)!important;border-color:var(--border)!important}
+.owner-v40[data-studio-theme=dark] .owner-review-list .owner-review button{background:var(--surface)!important;color:var(--ink)!important;border:1px solid var(--border)!important}
+.owner-v40[data-studio-theme=dark] .owner-review-list .owner-review-actions button:first-child{background:var(--primary-solid)!important;color:#fff!important;border-color:var(--primary-solid)!important}
+
+/* Product photo preview and video box */
+.photo-position-panel{scroll-margin-bottom:130px}
+.owner-v40[data-studio-theme=dark] :is(.photo-position-panel,.product-video-editor){background:var(--panel-soft)!important;border-color:var(--border)!important;color:var(--ink)!important}
+.owner-v40[data-studio-theme=dark] .photo-position-panel :is(h3,label){color:var(--ink)!important}
+.owner-v40[data-studio-theme=dark] :is(.photo-position-panel :is(small,.photo-position-help),.product-video-editor :is(p,small)){color:var(--muted)!important}
+.owner-v40[data-studio-theme=dark] .photo-position-controls select{background:var(--surface)!important;color:var(--ink)!important;border-color:var(--border)!important}
+.owner-v40[data-studio-theme=dark] .photo-position-panel .photo-preview-actions button{background:var(--surface)!important;color:var(--ink)!important;border-color:var(--border)!important}
+.owner-v40[data-studio-theme=dark] .photo-position-panel .photo-preview-actions button:last-child{background:var(--primary-solid)!important;border-color:var(--primary-solid)!important;color:#fff!important}
+.owner-v40[data-studio-theme=dark] :is(.video-upload-status,.video-upload-button,.video-upload-status button){background:var(--surface)!important;color:var(--ink)!important;border-color:var(--border)!important}

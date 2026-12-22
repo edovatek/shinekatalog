@@ -1,0 +1,4 @@
+
+## Superadmin route error during a staged deployment
+
+If the screen says `The route api/admin/creative-notifications/summary could not be found`, the frontend has been updated but the running Laravel API still uses an earlier version or an old route cache. This maintenance build allows the old API's latest 200 requests to load temporarily and displays a clear upgrade notice. It cannot provide accurate counts across thousands of requests until the v32 API is installed. Replace the Laravel API files from this archive while preserving `.env`, storage, and your database; then run `php artisan migrate --force` and `php artisan optimize:clear` from the API folder, restart the Laravel server and queue worker, and verify `php artisan route:list --path=admin/creative-notifications` shows the GET summary route. Do not run these commands from the frontend directory.

@@ -1,0 +1,19 @@
+.creative-rate-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px;margin:18px 0}
+.creative-rate-card{display:grid;gap:12px;padding:18px;border:1px solid #e4dbea;border-radius:16px;background:#fff}
+.creative-rate-card>b{color:#6d28d9;font-size:12px;letter-spacing:.04em}
+.creative-rate-card label,.creative-revision-form label{display:grid;gap:5px;font-size:12px;font-weight:700}
+.creative-rate-card input,.creative-rate-card select,.creative-rate-card textarea,.creative-revision-form select,.creative-revision-form textarea{width:100%;min-width:0;padding:10px;border:1px solid #ded5e5;border-radius:9px;background:#fff;color:#241b2c;font:inherit}
+.creative-rate-card textarea,.creative-revision-form textarea{min-height:70px;resize:vertical}
+.creative-rate-card .creative-check,.creative-new-form .creative-check{display:flex;align-items:flex-start;gap:9px;line-height:1.45}
+.creative-rate-card .creative-check input,.creative-new-form .creative-check input{width:18px;height:18px;flex:none;accent-color:#6d28d9}
+.creative-rate-card button,.creative-revision-form button{border:0;background:#6d28d9;color:#fff;padding:10px 15px;border-radius:9px;font-weight:750;cursor:pointer}
+.creative-rate-card button[type="button"]{background:#f2ecf8;color:#5e286f}
+.creative-rate-card button:disabled,.creative-revision-form button:disabled{opacity:.55;cursor:not-allowed}
+.creative-add-service{max-width:750px;margin:20px 0 32px;background:#faf8fd}
+.creative-estimate,.creative-assessment{display:grid;gap:7px;padding:16px;margin:12px 0;border:1px solid #dfd2f0;border-radius:13px;background:#faf6ff}
+.creative-estimate>b{font-size:18px}.creative-estimate>span{font-size:13px}.creative-estimate small,.creative-assessment small{display:block;color:#685e70;line-height:1.5}
+.creative-assessment p{border-top:1px solid #e9ddf0;padding-top:9px;margin:2px 0;overflow-wrap:anywhere}
+.creative-automation-status{border:1px solid #d8c8ee;border-radius:10px;padding:10px;color:#563175}
+.creative-revision-form{display:grid;gap:12px;margin:15px 0}
+.creative-options label small{display:block;margin-top:3px;font-size:11px;color:#695c70;font-weight:400}
+@media(max-width:650px){.creative-rate-list{grid-template-columns:1fr}.creative-rate-card{padding:14px}.creative-rate-card .creative-form-grid{grid-template-columns:1fr}}

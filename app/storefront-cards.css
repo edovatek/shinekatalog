@@ -1,0 +1,52 @@
+/* Storefront product cards: calmer layout, name + price on one row, gentle hover motion.
+   Text uses the system UI font stack (Inter when installed, Segoe UI on Windows, SF on Apple) instead of Arial,
+   so no font file is fetched from a third party. Headings keep each template's display font. */
+.shop{--store-text-font:Inter,"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,BlinkMacSystemFont,Roboto,"Helvetica Neue",Arial,sans-serif;font-family:var(--store-text-font)}
+.shop .catalog-tools button,.shop .catalog-title-side,.shop .catalog-refine,.shop .card-price,.shop .catalog-card-facts,.shop .card-description,.shop .card-category{font-family:var(--store-text-font)}
+
+/* Media */
+.shop .card .catalog-card-media{border-radius:16px;overflow:hidden;background:#f3f1f5;isolation:isolate}
+.shop .card .catalog-card-open img{transition:transform .6s cubic-bezier(.2,.7,.2,1),opacity .35s ease}
+.shop .card .card-alt-image{position:absolute;inset:0;opacity:0}
+.shop .card-category{position:absolute;top:12px;left:12px;z-index:1;background:#ffffffe6;color:#2a2230;padding:6px 10px;border-radius:999px;font-size:11px;font-weight:600;letter-spacing:.01em;backdrop-filter:blur(6px);transition:opacity .25s ease,transform .25s ease}
+
+@media(hover:hover){
+  .shop .card .card-category{opacity:0;transform:translateY(-4px)}
+  .shop .card:hover .card-category,.shop .card:focus-within .card-category{opacity:1;transform:none}
+  .shop .card:hover .card-main-image{transform:scale(1.04)}
+  .shop .card:hover .card-alt-image{opacity:1}
+  .shop .card:hover .card-alt-image~.card-category{opacity:1}
+  .shop .card:hover .card-title-row p{color:var(--store-accent,#6d28d9)}
+}
+@media(hover:none){.shop .card .card-category{display:none}}
+
+/* Heart: a quiet circle; the count only appears once someone has saved the product */
+.shop .favorite-card-wrap .favorite-card-button{min-width:40px;min-height:40px;padding:0 11px;border:0;background:#ffffffeb;box-shadow:0 4px 14px #1c142414;backdrop-filter:blur(6px);font-weight:700;transition:transform .15s ease,color .15s ease}
+.shop .favorite-card-wrap .favorite-card-button:hover{transform:scale(1.06);color:#dc2847}
+.shop .favorite-card-wrap .favorite-card-button:not(:has(span)){padding:0;width:40px}
+
+/* Details */
+.shop .card .catalog-card-details{display:grid;gap:5px;padding-top:14px}
+.shop .card .card-title-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:4px 14px}
+.shop .card .card-title-row p{margin:0;font-size:18px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;transition:color .2s ease}
+.shop .card .card-price{margin:0;padding-top:2px;font-size:15px;font-weight:700;white-space:nowrap;color:#1d1624}
+.shop .card .card-price em{font-style:normal;font-weight:500;font-size:12px;color:var(--muted)}
+.shop .card .catalog-card-facts{margin:0;min-height:0}
+.shop .card .card-description{min-height:0;margin:0;font-size:13px;line-height:1.5;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* Cards appear one after another in each row */
+.shop .grid>.favorite-card-wrap:nth-child(3n+2) .reveal{transition-delay:.08s}
+.shop .grid>.favorite-card-wrap:nth-child(3n) .reveal{transition-delay:.16s}
+
+@media(max-width:640px){
+  .shop .card .catalog-card-details{padding-top:10px;gap:3px}
+  .shop .card .card-title-row{grid-template-columns:1fr;gap:2px}
+  .shop .card .card-title-row p{font-size:15px}
+  .shop .card .card-price{font-size:14px;padding:0}
+  .shop .card .card-description{display:none}
+  .shop .card .catalog-card-media{border-radius:12px}
+}
+@media(prefers-reduced-motion:reduce){
+  .shop .card .catalog-card-open img,.shop .card-category,.shop .favorite-card-wrap .favorite-card-button{transition:none}
+  .shop .card:hover .card-main-image{transform:none}
+}
