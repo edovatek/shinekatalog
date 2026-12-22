@@ -138,11 +138,21 @@ class CreativeServiceController extends Controller
 
     public function accept(Request $request, int $store, int $serviceRequest)
     {
-        $request->validate(['quote_acceptance' => ['accepted']]);
+        $seen = $request->validate([
+            'quote_acceptance' => ['accepted'],
+            'quote_amount_centavos' => ['sometimes', 'integer'],
+            'quoted_at' => ['sometimes', 'nullable', 'string', 'max:40'],
+        ]);
         $item = $this->ownedRequest($request, $store, $serviceRequest);
         abort_unless($item->status === 'quoted' && $item->quote_amount_centavos !== null && $item->quote_scope, 409, 'A complete written quote is required before acceptance.');
-        DB::table(self::TABLE)->where('id', $item->id)->where('status', 'quoted')
+        // The owner agrees only to the quote on their screen, never to one support changed meanwhile.
+        $changed = 'Support updated this quote. Review the new price and terms before accepting.';
+        abort_if(isset($seen['quote_amount_centavos']) && (int) $seen['quote_amount_centavos'] !== (int) $item->quote_amount_centavos, 409, $changed);
+        abort_if(isset($seen['quoted_at']) && $seen['quoted_at'] !== (string) $item->quoted_at, 409, $changed);
+        $accepted = DB::table(self::TABLE)->where('id', $item->id)->where('status', 'quoted')
+            ->where('quote_amount_centavos', $item->quote_amount_centavos)->where('quoted_at', $item->quoted_at)
             ->update(['status' => 'accepted_awaiting_payment', 'accepted_at' => now(), 'updated_at' => now()]);
+        abort_unless($accepted, 409, $changed);
 
         return DB::table(self::TABLE)->find($item->id);
     }
@@ -209,7 +219,7 @@ class CreativeServiceController extends Controller
 
     public function thread(Request $request, int $store, int $serviceRequest)
     {
-        return $this->threadFor($this->ownedRequest($request, $store, $serviceRequest), 'owner');
+        return $this->threadFor($this->ownedRequest($request, $store, $serviceRequest), 'owner', $request->query('view') !== 'files');
     }
 
     public function message(Request $request, int $store, int $serviceRequest)
@@ -400,9 +410,9 @@ class CreativeServiceController extends Controller
         return DB::table(self::TABLE)->find($serviceRequest);
     }
 
-    public function adminThread(int $serviceRequest)
+    public function adminThread(Request $request, int $serviceRequest)
     {
-        return $this->threadFor($this->findRequest($serviceRequest), 'support');
+        return $this->threadFor($this->findRequest($serviceRequest), 'support', $request->query('view') !== 'files');
     }
 
     public function adminMessage(Request $request, int $serviceRequest)
@@ -631,10 +641,12 @@ class CreativeServiceController extends Controller
         return $query->selectSub($this->unreadQuery($viewer)->selectRaw('count(*)'), 'unread_message_count');
     }
 
-    private function threadFor(object $item, string $viewer): array
+    private function threadFor(object $item, string $viewer, bool $markRead = true): array
     {
-        $last = (int) DB::table('creative_service_messages')->where('creative_service_request_id', $item->id)->max('id');
-        DB::table(self::TABLE)->where('id', $item->id)->update([$viewer === 'owner' ? 'owner_read_message_id' : 'support_read_message_id' => $last]);
+        if ($markRead) { // the Files tab does not show messages, so it must not mark them as read
+            $last = (int) DB::table('creative_service_messages')->where('creative_service_request_id', $item->id)->max('id');
+            DB::table(self::TABLE)->where('id', $item->id)->update([$viewer === 'owner' ? 'owner_read_message_id' : 'support_read_message_id' => $last]);
+        }
 
         return [
             'messages' => DB::table('creative_service_messages')->where('creative_service_request_id', $item->id)

@@ -91,6 +91,72 @@ class CreativeServiceWorkflowTest extends TestCase
         $this->postJson("$base/$id/status", ['status' => 'completed'])->assertOk()->assertJsonPath('status', 'completed');
     }
 
+    public function test_owner_cannot_accept_a_quote_that_changed_after_they_opened_it(): void
+    {
+        [$owner, $store] = $this->makeStore();
+        $admin = $this->makeSuperadmin();
+        $this->enableQr($admin);
+        $base = "/api/my/stores/{$store->id}/creative-requests";
+        Sanctum::actingAs($owner, ['store:manage']);
+        $id = $this->postJson($base, ['services' => ['photo_cleanup'], 'brief' => 'Clean up two product photos please.', 'item_count' => 2])->assertCreated()->json('id');
+        $quote = fn (int $amount) => $this->postJson("/api/admin/creative-requests/$id/quote", [
+            'quote_scope' => 'Clean up two photos with one revision included.', 'quote_amount_centavos' => $amount,
+            'included_revisions' => 1, 'estimated_delivery' => now()->addDays(3)->toDateString(), 'payment_method' => 'gcash',
+        ])->assertOk();
+
+        Sanctum::actingAs($admin, ['store:manage']);
+        $quote(9900);
+        Sanctum::actingAs($owner, ['store:manage']);
+        $seen = $this->getJson($base)->json('0');
+        $accept = ['quote_acceptance' => true, 'quote_amount_centavos' => $seen['quote_amount_centavos'], 'quoted_at' => $seen['quoted_at']];
+
+        $this->travel(5)->minutes();
+        Sanctum::actingAs($admin, ['store:manage']);
+        $quote(50000);
+        Sanctum::actingAs($owner, ['store:manage']);
+        $this->postJson("$base/$id/accept", $accept)->assertStatus(409);
+        $this->assertSame('quoted', DB::table('creative_service_requests')->where('id', $id)->value('status'));
+
+        // Same price but new terms must be read again too.
+        $this->postJson("$base/$id/accept", ['quote_amount_centavos' => 50000] + $accept)->assertStatus(409);
+
+        $now = $this->getJson($base)->json('0');
+        $this->postJson("$base/$id/accept", ['quote_acceptance' => true, 'quote_amount_centavos' => $now['quote_amount_centavos'], 'quoted_at' => $now['quoted_at']])
+            ->assertOk()->assertJsonPath('status', 'accepted_awaiting_payment');
+    }
+
+    public function test_opening_files_does_not_mark_messages_as_read(): void
+    {
+        [$owner, $store] = $this->makeStore();
+        $base = "/api/my/stores/{$store->id}/creative-requests";
+        Sanctum::actingAs($owner, ['store:manage']);
+        $id = $this->postJson($base, ['services' => ['photo_cleanup'], 'brief' => 'Clean up two product photos please.', 'item_count' => 2])->assertCreated()->json('id');
+        $this->postJson("$base/$id/messages", ['body' => 'Hello support.'])->assertCreated();
+
+        Sanctum::actingAs($this->makeSuperadmin(), ['store:manage']);
+        $this->getJson("/api/admin/creative-requests/$id/thread?view=files")->assertOk();
+        $this->getJson('/api/admin/creative-notifications/summary')->assertJsonPath('unread_replies', 1);
+        $this->getJson("/api/admin/creative-requests/$id/thread?view=conversation")->assertOk();
+        $this->getJson('/api/admin/creative-notifications/summary')->assertJsonPath('unread_replies', 0);
+        $this->postJson("/api/admin/creative-requests/$id/messages", ['body' => 'Hello owner.'])->assertCreated();
+
+        Sanctum::actingAs($owner, ['store:manage']);
+        $this->getJson("$base/$id/thread?view=files")->assertOk();
+        $this->getJson($base)->assertJsonPath('0.unread_message_count', 1);
+        $this->getJson("$base/$id/thread")->assertOk();
+        $this->getJson($base)->assertJsonPath('0.unread_message_count', 0);
+    }
+
+    public function test_overview_counts_plan_payments_waiting_for_verification(): void
+    {
+        [, $store] = $this->makeStore();
+        $order = ['store_id' => $store->id, 'plan_code' => 'starter', 'regular_amount_centavos' => 29900, 'charged_amount_centavos' => 29900, 'created_at' => now(), 'updated_at' => now()];
+        DB::table('payment_orders')->insert(['payment_method' => 'qr', 'status' => 'pending_verification'] + $order);
+        DB::table('payment_orders')->insert(['payment_method' => 'qr', 'status' => 'paid'] + $order);
+        Sanctum::actingAs($this->makeSuperadmin(), ['store:manage']);
+        $this->getJson('/api/admin/overview')->assertOk()->assertJsonPath('pending_plan_payments', 1);
+    }
+
     public function test_instant_quote_needs_consent_uploads_and_enabled_rates(): void
     {
         [$owner, $store] = $this->makeStore();

@@ -28,6 +28,5 @@ class AppServiceProvider extends ServiceProvider
             Limit::perMinute(3)->by($request->ip()),
             Limit::perDay(10)->by(strtolower((string)$request->input('customer_email')).'|'.$request->ip()),
         ]);
-        RateLimiter::for('owner-campaign-mail', fn()=>Limit::perMinute(3)->by('shinekatalog-owner-campaign-mail'));
     }
 }

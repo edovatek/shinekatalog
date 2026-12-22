@@ -19,6 +19,9 @@ class ProductVideoController extends Controller {
         $data=$request->validate(['file'=>['required','file','mimes:mp4,mov,webm','max:30720']]);
         $probe=new Process([config('shinekatalog.ffprobe_binary','ffprobe'),'-v','error','-select_streams','v:0','-show_entries','stream=width,height:format=duration','-of','json',$data['file']->getRealPath()]);
         try { $probe->setTimeout(15)->run(); } catch(\Throwable $e) { abort(503,'FFprobe is required for video uploads.'); }
+        // Windows starts a shell even when the program is missing, so run() does not throw there.
+        $missing=!$probe->isSuccessful()&&($probe->getExitCode()===127||preg_match('/not recognized|cannot find the path|command not found/i',$probe->getErrorOutput()));
+        abort_if($missing,503,'Video uploads are not set up on this server yet: FFmpeg is missing. Your video file is fine.');
         $info=json_decode($probe->getOutput(),true);
         $duration=(float)($info['format']['duration']??0);
         $width=(int)($info['streams'][0]['width']??0); $height=(int)($info['streams'][0]['height']??0);

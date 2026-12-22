@@ -47,7 +47,7 @@ Migration `2026_09_26_001300_add_legal_policy_system` adds versioned public lega
 
 Migration `2026_09_26_001400_add_store_location_and_back_cover` adds customizable back-cover colors, business hours, privacy-aware location visibility, optional coordinates, and map display controls.
 
-Migration `2026_09_25_001000_create_owner_email_campaigns` adds auditable Superadmin owner-email campaigns and per-store delivery records. Campaign jobs are globally rate-limited to three messages per minute, delayed on dispatch, retried with backoff, and require an active queue worker. Run `php artisan queue:work --tries=3 --timeout=120` during local testing and use a process supervisor in production.
+Migration `2026_09_25_001000_create_owner_email_campaigns` adds auditable Superadmin owner-email campaigns and per-store delivery records. Campaign jobs are globally limited to three messages per minute and 500 per day (`SHINEKATALOG_CAMPAIGN_DAILY_LIMIT`), delayed on dispatch, retried with backoff, and require an active queue worker. Run `php artisan queue:work --tries=3 --timeout=120` during local testing and use a process supervisor in production.
 
 Email confirmation is required before a pending owner receives a permanent store. Verification links last 60 minutes, pending store names last 24 hours, and `registrations:purge-unverified` removes expired unverified registrations. For local testing, `php artisan db:seed --class=SuperadminSeeder` creates `admin@shinekatalog.local` with password `ShineKatalog!Local2026`. Configure private `SHINEKATALOG_SUPERADMIN_*` values and `APP_ENV=production` before deployment.
 

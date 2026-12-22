@@ -3,6 +3,25 @@
 The version in use is in the `VERSION` file. Each release below says what changed
 and how to roll back to the one before it.
 
+## 1.3.0 (2026-12-23) — Email campaigns, support flow and clearer errors
+
+Rollback point: commit `035b9e1` (v1.2.0).
+
+- Missing records on API routes now return a plain 404 message (for example "This store is not published yet or could not be found.") instead of "No query results for model [App\Models\Store]". Handled in `bootstrap/app.php`; covered by `tests/Feature/FriendlyNotFoundTest.php`. Rollback: remove the `render` callback in `withExceptions`. No database change.
+- Product photos: a photo without a path now returns a readable message instead of "The images.0.path field is required when images is present."
+- Product video: when FFmpeg is missing the API says so (503) instead of blaming the video file (422).
+- Local setup, not in git: `APP_URL` changed from port 8000 to 8001 (the API's real port), and `public/storage` recreated with `php artisan storage:link` (it was an empty folder), so uploaded photos can be displayed.
+- Tests: `tests/Feature/ProductPhotoSaveTest.php`.
+- Owner email campaigns (`OwnerCampaignController`, `SendOwnerCampaignEmail`): waiting for a turn no longer counts as a failed try, so starting the worker late does not fail emails; one email per owner; up to 500 owners per campaign and 500 emails a day (`SHINEKATALOG_CAMPAIGN_MAX_RECIPIENTS`, `SHINEKATALOG_CAMPAIGN_DAILY_LIMIT`); new endpoints for results, retry and test email. Restart running queue workers after updating.
+- Creative service requests: accepting a quote is refused if support changed it after the owner opened it; opening Files no longer marks messages as read. Superadmin overview also returns `pending_plan_payments`.
+
+### Rollback to v1.2.0
+
+No database changes in this release. Undo it with `git revert <the v1.3.0 commit>`,
+then `php artisan optimize:clear`, and restart the API and any queue worker. The
+website must go back too: restore its files from `C:\ShineKatalog-backups` (see
+`C:\ShineKatalog\CHANGELOG.md`), because its campaign page uses the new endpoints.
+
 ## 1.2.0 (2026-12-22) — Route repair: team, creative services, visibility
 
 Rollback point: commit `c638a89` (v1.1.0). DB backup taken before migrating:

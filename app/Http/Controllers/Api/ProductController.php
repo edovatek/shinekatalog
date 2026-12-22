@@ -93,6 +93,9 @@ class ProductController extends Controller
             'reviews_enabled'=>['sometimes','boolean'],'ratings_visible'=>['sometimes','boolean'],'reviews_visible'=>['sometimes','boolean'],'reviews_require_approval'=>['sometimes','boolean'],
             'images'=>['sometimes','array','max:'.$imageLimit], 'images.*.path'=>['required_with:images','string','max:2048'], 'images.*.alt_text'=>['nullable','string','max:180'],
             'variations'=>['required','array','min:1','max:50'], 'variations.*.name'=>['required','string','max:120'], 'variations.*.price'=>['required','numeric','min:0'], 'variations.*.sku'=>['nullable','string','max:80'],
+        ],[
+            'images.*.path.required_with'=>'One of the product photos did not upload. Remove it, add the photo again, then save.',
+            'images.max'=>"Your plan allows up to {$imageLimit} photos per product.",
         ]);
         $channel=$data['sales_channel']??'catalog';
         if(in_array($channel,['shopee','both'],true)){

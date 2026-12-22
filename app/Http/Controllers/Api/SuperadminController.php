@@ -10,13 +10,11 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use App\Models\PlanDefinition;
-use App\Jobs\SendOwnerCampaignEmail;
-use App\Models\OwnerEmailCampaign;
 use App\Models\PlatformSetting;
 use Illuminate\Support\Facades\Storage;
 use Carbon\Carbon;
 class SuperadminController extends Controller {
-    public function overview(){return ['owners'=>User::whereHas('stores')->count(),'stores'=>Store::count(),'published_stores'=>Store::where('status','published')->count(),'starter_stores'=>Store::where('plan','starter')->count(),'free_stores'=>Store::where('plan','free')->count(),'active_subscriptions'=>DB::table('subscriptions')->where('status','active')->count()];}
+    public function overview(){return ['owners'=>User::whereHas('stores')->count(),'stores'=>Store::count(),'published_stores'=>Store::where('status','published')->count(),'starter_stores'=>Store::where('plan','starter')->count(),'free_stores'=>Store::where('plan','free')->count(),'active_subscriptions'=>DB::table('subscriptions')->where('status','active')->count(),'pending_plan_payments'=>DB::table('payment_orders')->where('payment_method','qr')->where('status','pending_verification')->count()];}
     public function users(Request $r){$q=User::query()->whereHas('stores')->withCount('stores')->when($r->string('search')->toString(),fn($q,$s)=>$q->where(fn($x)=>$x->where('name','like',"%{$s}%")->orWhere('email','like',"%{$s}%")))->orderByDesc('id');return $q->paginate(min(100,max(10,(int)$r->input('per_page',25))));}
     public function stores(Request $r){return Store::query()->with(['owner:id,name,email','subscription:id,store_id,status,renews_at'])->withCount('products')->when($r->input('plan'),fn($q,$p)=>$q->where('plan',$p))->when($r->input('status'),fn($q,$s)=>$q->where('status',$s))->latest()->paginate(min(100,max(10,(int)$r->input('per_page',25))));}
     public function setUserStatus(Request $r,int $user){$target=User::findOrFail($user);$data=$r->validate(['account_status'=>['required',Rule::in(['active','suspended'])]]);abort_if($target->id===$r->user()->id&&$data['account_status']==='suspended',422,'You cannot suspend your own account.');$old=$target->only('account_status');$target->update($data);if($data['account_status']==='suspended')$target->tokens()->delete();$this->audit($r,'user.status_changed',$target,$old,$data);return $target;}
@@ -68,15 +66,5 @@ class SuperadminController extends Controller {
     }
     public function updatePromotion(Request $r,int $promotion){$target=Promotion::findOrFail($promotion);$data=$r->validate(['is_active'=>['required','boolean'],'sale_amount_centavos'=>['sometimes','integer','min:100','max:29900'],'starts_at'=>['nullable','date'],'ends_at'=>['nullable','date','after:starts_at']]);$old=$target->toArray();if(($data['is_active']??false))Promotion::where('plan_code',$target->plan_code)->where('id','!=',$target->id)->update(['is_active'=>false]);$target->update($data);$this->audit($r,'promotion.updated',$target,$old,$target->fresh()->toArray());return $target->fresh();}
     public function invoices(){return DB::table('invoices')->join('stores','stores.id','=','invoices.store_id')->join('users','users.id','=','stores.owner_id')->select('invoices.*','stores.name as store_name','users.name as owner_name','users.email as owner_email')->orderByDesc('invoices.paid_at')->paginate(50);}
-    public function emailRecipients(Request $r){return Store::query()->with(['owner:id,name,email,email_verified_at,account_status,created_at','subscription:id,store_id,status,renews_at'])->when($r->boolean('expiring'),fn($q)=>$q->whereHas('subscription',fn($s)=>$s->where('status','active')->whereBetween('renews_at',[now(),now()->addDays(30)])))->latest()->get(['id','owner_id','name','slug','plan','status','created_at']);}
-    public function sendOwnerCampaign(Request $r){
-        $data=$r->validate(['store_ids'=>['required','array','min:1','max:100'],'store_ids.*'=>['integer','distinct','exists:stores,id'],'subject'=>['required','string','max:180'],'body'=>['required','string','max:10000']]);
-        $stores=Store::with(['owner','subscription'])->whereIn('id',$data['store_ids'])->whereHas('owner',fn($q)=>$q->where('account_status','active')->whereNotNull('email_verified_at'))->get();
-        abort_if($stores->isEmpty(),422,'No selected store has an active, verified owner.');
-        $campaign=DB::transaction(function()use($r,$data,$stores){$campaign=OwnerEmailCampaign::create(['created_by'=>$r->user()->id,'subject'=>$data['subject'],'body'=>$data['body'],'recipient_count'=>$stores->count(),'status'=>'queued']);foreach($stores as $store)$campaign->recipients()->create(['user_id'=>$store->owner_id,'store_id'=>$store->id,'email'=>$store->owner->email,'status'=>'queued']);return $campaign;});
-        foreach($campaign->recipients()->orderBy('id')->get() as $index=>$recipient)SendOwnerCampaignEmail::dispatch($recipient->id)->delay(now()->addSeconds($index*20));
-        $this->audit($r,'owner_campaign.queued',$campaign,[],['recipient_count'=>$campaign->recipient_count,'subject'=>$campaign->subject]);
-        return response()->json(['message'=>"{$campaign->recipient_count} owner email(s) queued safely.",'campaign_id'=>$campaign->id,'recipient_count'=>$campaign->recipient_count],202);
-    }
     private function audit(Request $r,string $action,$target,array $old,array $new): void {AuditLog::create(['actor_id'=>$r->user()->id,'action'=>$action,'target_type'=>$target::class,'target_id'=>$target->id,'old_values'=>$old,'new_values'=>$new,'ip_address'=>$r->ip()]);}
 }

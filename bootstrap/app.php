@@ -20,5 +20,18 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
+        // Never show "No query results for model [App\Models\...]" to store owners or customers.
+        $exceptions->render(function (\Symfony\Component\HttpKernel\Exception\NotFoundHttpException $e, \Illuminate\Http\Request $request) {
+            $missing = $e->getPrevious();
+            if (! $missing instanceof \Illuminate\Database\Eloquent\ModelNotFoundException || ! ($request->is('api/*') || $request->expectsJson())) {
+                return null;
+            }
+            $message = match (class_basename($missing->getModel())) {
+                'Store' => 'This store is not published yet or could not be found.',
+                'Product' => 'This product is no longer available.',
+                default => 'The requested item could not be found.',
+            };
+
+            return response()->json(['message' => $message], 404);
+        });
     })->create();
